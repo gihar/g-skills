@@ -73,6 +73,11 @@ Treat `pdf_review_required` as a persistent review queue, not as evidence that O
 - Run `pravo_daily_scan.py` from preflight with the absolute workflow-owned interpreter `~/.hermes/runtimes/markirovka-legal/bin/python`, not cron's `sys.executable`. Keep PyMuPDF (primary) and pypdf (fallback) outside the Hermes installation so updating Hermes cannot remove them. Provision with `uv venv --python /usr/bin/python3 ~/.hermes/runtimes/markirovka-legal` and `uv pip install --python ~/.hermes/runtimes/markirovka-legal/bin/python 'pymupdf==1.28.2' 'pypdf==6.15.0'`; verify both imports in that interpreter.
 - To distinguish missing dependencies from image-only or oversized documents, scan the affected publication date using that interpreter and `--date YYYY-MM-DD --no-state`. Verify `stats.errors` is empty and `state_committed` is false; keep `pdf_review_required` for documents whose full text is still unavailable. A missing parser is a collection failure, whereas a PDF without a usable text layer needs separate review. Validate the final master before allowing publication.
 
+## Official calendar completeness
+
+- Use the official paginated JSON calendar for `president`, `government` and `federal_authorities`; the HTML listing may silently stop at 30 entries. Use `DD.MM.YYYY`, check the unique count against `itemsTotalCount`, and fail on an ignored page or missing records. Decode HTML entities in official card titles; if the card title contains only the citation, use the fuller official calendar title to discover candidates, then verify the act itself.
+- When a failed run already committed seen-state and saved an incomplete baseline, a plain retry reuses it. Back up the baseline, legal snapshot and seen-state, rescan affected entries in an isolated copy, and preserve earlier candidates and the original news diff. Replace the incomplete baseline only after comparing counts and candidate IDs; never reset unrelated seen-state.
+
 ## Synology input to the master
 
 - Let the master preflight pass the local Synology inbox snapshot to the news scanner; downstream reads only the normal master artifact. In `news_diff.acquisition` confirm `mode=synology` and `fetched_at`. Match this timestamp to the current scheduled collection, not to the date of the newest article.
