@@ -68,6 +68,11 @@ Use distinct filenames per audience to avoid collisions:
 
 Treat `pdf_review_required` as a persistent review queue, not as evidence that OCR or a second download will run tomorrow. When diagnosing a repeated caveat, audit `pending_pdf_candidate`, check whether there is a separate job that closes items with evidence, and probe the exact configured document URLs with a bounded GET (HEAD may be unsupported; HTTPS can behave differently from the configured HTTP endpoint). Separate oversized PDFs, image-only PDFs and transient download failures; try a matching authoritative text edition or OCR before marking any item resolved. Do not erase a queue entry without a documented full-text decision.
 
+## Legal scanner Python runtime
+
+- Run `pravo_daily_scan.py` from preflight with the absolute workflow-owned interpreter `~/.hermes/runtimes/markirovka-legal/bin/python`, not cron's `sys.executable`. Keep PyMuPDF (primary) and pypdf (fallback) outside the Hermes installation so updating Hermes cannot remove them. Provision with `uv venv --python /usr/bin/python3 ~/.hermes/runtimes/markirovka-legal` and `uv pip install --python ~/.hermes/runtimes/markirovka-legal/bin/python 'pymupdf==1.28.2' 'pypdf==6.15.0'`; verify both imports in that interpreter.
+- To distinguish missing dependencies from image-only or oversized documents, scan the affected publication date using that interpreter and `--date YYYY-MM-DD --no-state`. Verify `stats.errors` is empty and `state_committed` is false; keep `pdf_review_required` for documents whose full text is still unavailable. A missing parser is a collection failure, whereas a PDF without a usable text layer needs separate review. Validate the final master before allowing publication.
+
 ## Synology input to the master
 
 - Let the master preflight pass the local Synology inbox snapshot to the news scanner; downstream reads only the normal master artifact. In `news_diff.acquisition` confirm `mode=synology` and `fetched_at`. Match this timestamp to the current scheduled collection, not to the date of the newest article.
