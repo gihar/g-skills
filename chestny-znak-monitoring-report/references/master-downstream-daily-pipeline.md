@@ -68,6 +68,12 @@ Use distinct filenames per audience to avoid collisions:
 
 Treat `pdf_review_required` as a persistent review queue, not as evidence that OCR or a second download will run tomorrow. When diagnosing a repeated caveat, audit `pending_pdf_candidate`, check whether there is a separate job that closes items with evidence, and probe the exact configured document URLs with a bounded GET (HEAD may be unsupported; HTTPS can behave differently from the configured HTTP endpoint). Separate oversized PDFs, image-only PDFs and transient download failures; try a matching authoritative text edition or OCR before marking any item resolved. Do not erase a queue entry without a documented full-text decision.
 
+## Independent full-text review pilot
+
+- Keep full-text recovery separate from the morning publication pipeline. Use `markirovka_legal_review_plan.py` as the read-only cron input: take only pending official publication IDs, skip explicit exclusions, prioritize amendments touching monitored areas, reserve one slot for a due budget, and put future retries and access blockers outside the active batch. Do not select solely on keywords in the act title.
+- For each attempted ID, journal the verified coverage, operative provisions, source links, blocker, and next retry date in `pravo_scan/full_text_pilot/YYYY-MM-DD.json` (MSK). Review budgets in bounded blocks, and keep unavailable classified material separate from unchecked public tables. Only conclude `blocked_access` once the accessible scope is checked; do not retry an access-only blocker daily.
+- After evidence closes a review, preserve the original candidate and update only that ID in `seen.json`, atomically with backup and read-back; do not write while the master is active. `reviewed_marking` and `reviewed_no_marking` are both complete for purposes of private gap reporting; neither overwrites already-published editions. Deliver changed results privately, with urgent verified changes first, and suppress unchanged repetitions.
+
 ## Legal scanner Python runtime
 
 - Run `pravo_daily_scan.py` from preflight with the absolute workflow-owned interpreter `~/.hermes/runtimes/markirovka-legal/bin/python`, not cron's `sys.executable`. Keep PyMuPDF (primary) and pypdf (fallback) outside the Hermes installation so updating Hermes cannot remove them. Provision with `uv venv --python /usr/bin/python3 ~/.hermes/runtimes/markirovka-legal` and `uv pip install --python ~/.hermes/runtimes/markirovka-legal/bin/python 'pymupdf==1.28.2' 'pypdf==6.15.0'`; verify both imports in that interpreter.
