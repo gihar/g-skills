@@ -64,6 +64,10 @@ Use distinct filenames per audience to avoid collisions:
 - Internal PDF: `chestny-znak-internal-daily-YYYY-MM-DD.pdf`.
 - Master artifacts: `chestny-znak-master-YYYY-MM-DD.{json,md}`.
 
+## Internal PDF print layout
+
+Use the existing `markirovka_internal_daily.py` entry point. Render a Pandoc HTML fragment with a print-specific stylesheet and WeasyPrint, not Pandoc standalone web CSS with wkhtmltopdf: its narrow body and equal column widths wrap long cells and split rows. Give the action column the most width, repeat table headers, and avoid page breaks inside rows. Install `weasyprint==68.1` in the workflow-owned `~/.hermes/runtimes/markirovka-print` venv (Python 3.12); the host also needs Pandoc, Pango, DejaVu Sans and Poppler `pdftotext`. Check rendering in a minimal cron-like environment with redirected output/media paths; inspect the first page and a continuation, and verify text and clickable links before replacing a report. A correction can rebuild from the same validated master without rerunning collection or sending a duplicate to the business group.
+
 ## Unresolved federal-law texts
 
 Treat `pdf_review_required` as a persistent review queue, not as evidence that OCR or a second download will run tomorrow. When diagnosing a repeated caveat, audit `pending_pdf_candidate`, check whether there is a separate job that closes items with evidence, and probe the exact configured document URLs with a bounded GET (HEAD may be unsupported; HTTPS can behave differently from the configured HTTP endpoint). Separate oversized PDFs, image-only PDFs and transient download failures; try a matching authoritative text edition or OCR before marking any item resolved. Do not erase a queue entry without a documented full-text decision.
