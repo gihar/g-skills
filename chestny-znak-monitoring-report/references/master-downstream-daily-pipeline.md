@@ -70,6 +70,8 @@ Use the existing `markirovka_internal_daily.py` entry point. Render a Pandoc HTM
 
 ## Unresolved federal-law texts
 
+For morning-finalizer integration, record `candidate_review[official_publication_id]` with `status: reviewed_no_marking|reviewed_marking`, `full_text_verified: true`, positive integer `pages`, `basis` (provisions and verdict), and `sources` (including the official card or PDF for that ID) only after reading the entire operative text and relevant annexes. A `reviewed_marking` entry must have a confirmed signal for the same ID. Leave partial/blocked reviews pending and retain the original scanner snapshot. The finalizer reconciles verified decisions with the persistent queue; the private gap renderer cross-checks the final edition so a queue synchronization failure does not turn verified evidence into a false gap. Regression-test the same frozen edition with both completed laws and genuinely pending watchlist entries; do not resend it.
+
 Treat `pdf_review_required` as a persistent review queue, not as evidence that OCR or a second download will run tomorrow. When diagnosing a repeated caveat, audit `pending_pdf_candidate`, check whether there is a separate job that closes items with evidence, and probe the exact configured document URLs with a bounded GET (HEAD may be unsupported; HTTPS can behave differently from the configured HTTP endpoint). Separate oversized PDFs, image-only PDFs and transient download failures; try a matching authoritative text edition or OCR before marking any item resolved. Do not erase a queue entry without a documented full-text decision.
 
 ## Independent full-text review pilot
