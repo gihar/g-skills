@@ -13,6 +13,7 @@ Claude Code skills collection.
 | [cron-job-operations](cron-job-operations/) | Triage, rerun, and recover failed or missed Hermes cron jobs with artifact verification and watchdog patterns |
 | [reduce-complexity](reduce-complexity/) | Behaviour-preserving cyclomatic-complexity reduction (Python radon / JS-TS ESLint): measure → lock behaviour with tests → extract helpers → verify with zero new lint/type regressions |
 | [crocotime-worked-time-report](crocotime-worked-time-report/) | Формирует месячный XLSX-отчёт по отработанному времени из Crocotime Web API |
+| [save-to-keychain](save-to-keychain/) | Store a secret (LLM API token, password, key) in the macOS Keychain without exposing its value to the chat or model context — the user enters it in a hidden system dialog or hidden terminal prompt, the agent only relays the result |
 
 ## Installation
 
@@ -67,6 +68,7 @@ Each skill lists its own prerequisites in `SKILL.md`. Common requirements:
 - `hr-backlog-updater` requires Python 3.10+ and [openpyxl](https://openpyxl.readthedocs.io/): `pip install openpyxl`. The skill bundles helper scripts under `hr-backlog-updater/scripts/` — copy the whole directory (not just `SKILL.md`) when installing this one.
 - `jira-create-task` bundles project conventions and field IDs under `jira-create-task/reference/` — copy the whole directory when installing.
 - `crocotime-worked-time-report` requires Python 3.11+, `openpyxl`, LibreOffice, a Crocotime Web API URL and a Crocotime token. It bundles a report generator and API reference — copy the whole directory when installing.
+- `save-to-keychain` requires macOS and `python3` (it uses the built-in `security` tool; no extra packages). It bundles the helper script under `save-to-keychain/scripts/` — copy the whole directory when installing.
 
 ## Structure
 
